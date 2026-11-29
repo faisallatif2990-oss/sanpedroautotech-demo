@@ -349,17 +349,13 @@
   /* Confirmation */
   .confirm[hidden]{display:none}
   .confirm h3{font-size:23px;font-family:"Fraunces",Georgia,serif;font-weight:600}
-  .confirm .c-sub{color:var(--ink-2);margin-top:6px}
   .review-ask{
     background:var(--amber-tint);border:1px solid var(--line-strong);border-radius:8px;
     padding:16px 18px;margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;
   }
   .review-ask p{font-weight:600;color:var(--ink)}
   .review-ask p span{display:block;font-weight:400;color:var(--ink-2);font-size:15px}
-  .confirm dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:20px 0 0;font-size:16px}
-  .confirm dt{font-weight:700;color:var(--ink)}
-  .confirm dd{margin:0;color:var(--ink-2)}
-  .confirm .c-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
 
   /* Job status — the customer's view of the same stages the owner
      moves in the dashboard: a "Now" line, a plain-English description
@@ -635,8 +631,6 @@
   @media (max-width:560px){
     .field-row{grid-template-columns:1fr}
     .field-row.three{grid-template-columns:.8fr 1.1fr 1.1fr;gap:10px}
-    .confirm dl{grid-template-columns:1fr;gap:2px}
-    .confirm dd{margin-bottom:8px}
     .footer-grid{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}
   }
 
@@ -895,17 +889,11 @@
           </form>
 
           <div class="confirm form-card" id="confirm-panel" hidden tabindex="-1">
-            <h3>Thank you — your request is in</h3>
-            <p class="c-sub">The shop has it in their dashboard and will call you to confirm your time.</p>
+            <h3>Thank you for your booking</h3>
+            <p style="margin-top:12px"><a href="#view-booking">View your booking · Live status</a></p>
             <div class="review-ask">
               <p>Reviews help other drivers find us<span>Once your car is done and you're happy with the work, a Google review means a lot to a small shop like ours.</span></p>
               <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+Automotive%2C+1208+N+Gaffey+St+%23C%2C+San+Pedro%2C+CA+90731" target="_blank" rel="noopener">Leave a Google review</a>
-            </div>
-            <dl id="confirm-details"></dl>
-            <p class="c-sub" style="margin-top:16px">Want to follow your car while it is with us? Open <a href="#view-booking">View your booking · Live status</a> and enter this phone number — you will see your booking with its current stage, from Received through to Ready for pickup. Once you have picked up your car and the shop marks the job Completed, the live status ends.</p>
-            <div class="c-actions">
-              <a class="btn" href="#view-booking">View your booking · Live status</a>
-              <button class="btn secondary" type="button" id="book-another">Book another vehicle</button>
             </div>
           </div>
         </div>
@@ -1349,7 +1337,10 @@
                from this same store, so the live bar and the booking
                view disappear the moment Completed is set — after Ready
                for pickup, once the customer has picked up the car.
-               There is no timed grace period. */
+               The confirmation panel the booking left under the
+               booking form goes at the same moment (see
+               clearCompletedConfirmation). There is no timed grace
+               period. */
             break;
           }
         }
@@ -1717,6 +1708,11 @@
 
   /* ---------- Booking submit ---------- */
   var form = $("book-form");
+  /* The request the confirmation panel under this form is showing.
+     When the owner marks that job Completed, the panel is a leftover
+     of a finished booking and is cleared at once — see
+     clearCompletedConfirmation() in the view-your-booking section. */
+  var confirmedId = null;
   /* A "still needed" mark clears itself the moment the customer
      fixes that field — no need to submit again to see it clear. */
   [["f-service","change"],["f-name","input"],["f-phone","input"],["f-year","input"],["f-make","change"],["f-model","change"]].forEach(function(pair){
@@ -1803,40 +1799,19 @@
     };
     requests.push(req);
     saveStore();
+    confirmedId = req.id;
     /* Pre-fill "View your booking" with this number, so the customer can
        open it straight from the confirmation and see this booking. */
     viewDigits = phone;
     $("t-phone").value = phone;
     renderViewResults();
 
-    $("confirm-details").innerHTML =
-        '<dt>Request</dt><dd>' + esc(req.id) + '</dd>'
-      + '<dt>Service</dt><dd>' + esc(req.service) + '</dd>'
-      + '<dt>Vehicle</dt><dd>' + esc(req.vehicle) + '</dd>'
-      + '<dt>Preferred</dt><dd>' + esc(fmtDate(req.date)) + ' · ' + esc(req.time) + '</dd>'
-      + (req.pickup ? '<dt>Pick-up &amp; drop</dt><dd>Yes — the shop will arrange it on the confirmation call</dd>' : '')
-      + '<dt>Preferred contact</dt><dd>' + esc(req.contact) + ' · ' + esc(req.phone) + '</dd>';
     form.hidden = true;
     var panel = $("confirm-panel");
     panel.hidden = false;
     panel.focus();
     panel.scrollIntoView({behavior:"smooth", block:"center"});
     if(ownerSignedIn) renderDashboard();
-  });
-
-  $("book-another").addEventListener("click", function(){
-    $("confirm-panel").hidden = true;
-    form.reset();
-    resetModelSelect();
-    selectedDay = null; selectedTime = null;
-    clearChips(dayBox); clearChips($("time-chips"));
-    dayBox.classList.remove("missing");
-    $("time-chips").classList.remove("missing");
-    var markedFields = form.querySelectorAll(".field.invalid");
-    for(var fi=0; fi<markedFields.length; fi++) markedFields[fi].classList.remove("invalid");
-    $("form-error").hidden = true;
-    form.hidden = false;
-    $("f-service").focus();
   });
 
   /* ---------- View your booking — the customer's status view ----------
@@ -1875,10 +1850,12 @@
      tracking runs through every stage up to Ready for pickup, while
      the car is still with the shop. It ends the moment the owner
      marks the job Completed — after the customer has picked up the
-     car: the bar and the booking view disappear completely, exactly
-     as if there were no booking, so the next booking starts fresh.
-     There is no timed grace period. If another booking is still
-     active, that one is what shows. */
+     car: the bar and the booking view disappear completely, and the
+     confirmation panel the booking left under the booking form is
+     cleared at the same moment, the fresh booking form back in its
+     place — exactly as if there were no booking, so the next booking
+     starts fresh. There is no timed grace period. If another booking
+     is still active, that one is what shows. */
   function isLiveForCustomer(r){
     return r.status !== "completed";
   }
@@ -1903,7 +1880,38 @@
       if(st) st.textContent = shown.id + " · " + shown.service + " — now at: " + STATUS[shown.status].label;
     }
   }
+  /* The confirmation panel is the other thing a booking leaves
+     behind: after booking, the form is replaced under the booking
+     section by the panel — just "Thank you for your booking", the
+     View-your-booking live-status link and the review box. It belongs
+     there while the job is live — but the moment the owner marks that
+     job Completed, it is a leftover of a finished booking, so it is
+     removed at once too: the panel hides and the booking form comes
+     back fresh and empty, exactly as the page was before the booking. */
+  function clearCompletedConfirmation(){
+    if(!confirmedId) return;
+    var mine = null;
+    for(var i=0;i<requests.length;i++){ if(requests[i].id===confirmedId) mine = requests[i]; }
+    if(mine && mine.status!=="completed") return;
+    confirmedId = null;
+    var panel = $("confirm-panel");
+    if(panel) panel.hidden = true;
+    var f = $("book-form");
+    if(f && f.hidden){
+      f.reset();
+      resetModelSelect();
+      selectedDay = null; selectedTime = null;
+      clearChips(dayBox); clearChips($("time-chips"));
+      dayBox.classList.remove("missing");
+      $("time-chips").classList.remove("missing");
+      var marked = f.querySelectorAll(".field.invalid");
+      for(var fi=0; fi<marked.length; fi++) marked[fi].classList.remove("invalid");
+      $("form-error").hidden = true;
+      f.hidden = false;
+    }
+  }
   function renderViewResults(){
+    clearCompletedConfirmation();
     updateCustomerChrome();
     var box = $("track-results");
     if(!box) return;
