@@ -147,6 +147,24 @@
   nav.main a.btn:hover,nav.main a.btn:focus-visible,nav.main a.btn:active{background:var(--amber-deep);color:#000}
   a.btn.header-call{display:none}
 
+  /* Live-status bar — sits at the top inside the sticky header, and
+     only appears once this customer has a booking to follow. */
+  .live-bar{background:var(--amber);color:#171310;border-top:1px solid var(--amber-deep)}
+  .live-bar[hidden]{display:none}
+  .live-bar-in{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .live-bar-link{
+    color:#171310;font-weight:800;text-decoration:none;font-size:16px;
+    display:inline-flex;align-items:center;min-height:36px;
+  }
+  .live-bar-link::before{
+    content:"";width:9px;height:9px;flex:0 0 9px;border-radius:999px;background:#171310;margin-right:9px;
+    animation:livepulse 1.6s ease-in-out infinite;
+  }
+  @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .live-bar-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .live-bar-stage{font-size:14.5px;font-weight:600;color:#4A3508}
+  #view-booking[hidden]{display:none}
+
   /* Hero — full-bleed repair film under a warm dark scrim */
   .hero{position:relative;background:var(--ink-deep);overflow:hidden}
   .hero-media-bg{position:absolute;inset:0;z-index:0}
@@ -288,6 +306,12 @@
   .form-error{background:var(--err-bg);color:var(--err);border-radius:8px;padding:12px 14px;font-weight:600}
   .form-error[hidden]{display:none}
   .chips{display:flex;flex-wrap:wrap;gap:9px}
+  /* "Still needed" marks: when a booking submit is missing something,
+     the exact field or chip row is outlined in the error colour and
+     the page scrolls straight to it, so a missed tap is impossible
+     to overlook. The mark clears as soon as the field is fixed. */
+  .chips.missing{outline:2px solid var(--err);outline-offset:6px;border-radius:8px}
+  .field.invalid input,.field.invalid select{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
   .chip{
     border:1.5px solid var(--line-strong);background:var(--sheet);border-radius:8px;
     padding:9px 15px;cursor:pointer;min-height:48px;color:var(--ink);font-weight:500;
@@ -336,6 +360,50 @@
   .confirm dt{font-weight:700;color:var(--ink)}
   .confirm dd{margin:0;color:var(--ink-2)}
   .confirm .c-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+  /* Job status — the customer's view of the same stages the owner
+     moves in the dashboard: a "Now" line, a plain-English description
+     of the current stage, and a six-step tracker. */
+  .js-nowline{margin-top:12px;font-size:17px}
+  .js-nowline strong{color:var(--amber-ink)}
+  .js-desc{color:var(--ink-2);font-size:15.5px;margin-top:8px;max-width:42em}
+  .tracker{list-style:none;margin:20px 0 4px;padding:0;display:grid;grid-template-columns:repeat(6,1fr)}
+  .tracker li{position:relative;text-align:center;padding:0 3px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .tracker li::before{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line-strong)}
+  .tracker li:first-child::before{display:none}
+  .tracker li.done::before,.tracker li.current::before{background:var(--amber-deep)}
+  .tracker .dot{
+    position:relative;z-index:1;width:26px;height:26px;flex:0 0 26px;border-radius:999px;
+    background:var(--field);border:2px solid var(--line-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tracker li.done .dot{background:var(--amber);border-color:var(--amber-deep)}
+  .tracker li.done .dot::after{
+    content:"";width:10px;height:6px;border-left:2.5px solid #171310;border-bottom:2.5px solid #171310;
+    transform:rotate(-45deg) translateY(-1px);
+  }
+  .tracker li.current .dot{border-color:var(--amber);background:var(--amber-tint)}
+  .tracker li.current .dot::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--amber)}
+  .tracker .t-lab{font-size:12.5px;line-height:1.3;color:var(--ink-3);font-weight:600}
+  .tracker li.done .t-lab{color:var(--ink-2)}
+  .tracker li.current .t-lab{color:var(--amber-ink);font-weight:700}
+
+  /* Track your car — phone-number lookup + result cards */
+  .track-lookup{margin-top:36px;max-width:680px;display:grid;gap:14px}
+  .track-lookup .btn{justify-self:start}
+  .track-results{display:grid;gap:16px;margin-top:24px;max-width:920px}
+  .track-results:empty{margin-top:0}
+  .job-card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+  .job-card h3{font-size:19px}
+  .job-card .meta{color:var(--ink-2);font-size:15.5px;margin-top:4px}
+  @media (max-width:640px){
+    .tracker{grid-template-columns:1fr;gap:12px}
+    .tracker li{flex-direction:row;text-align:left;align-items:center;gap:12px;padding:0}
+    .tracker li::before{left:12px;top:-13px;width:2px;height:13px}
+    .tracker .t-lab{font-size:14.5px}
+    .job-card{padding:22px 20px}
+    .track-lookup .btn{justify-self:stretch}
+  }
 
   /* Services — numbered ledger rows on the ink band */
   .ledger{margin-top:48px;border-bottom:1px solid var(--line-ink)}
@@ -590,8 +658,8 @@
     }
     a.btn.header-call:hover{background:var(--amber-deep);border-color:var(--amber-deep)}
     nav.main{
-      order:3;flex:1 1 100%;width:100%;margin-left:0;flex-wrap:nowrap;
-      justify-content:space-between;gap:0;padding-top:2px;
+      order:3;flex:1 1 100%;width:100%;margin-left:0;flex-wrap:wrap;
+      justify-content:space-between;gap:2px 6px;padding-top:2px;
     }
     nav.main a{white-space:nowrap;font-size:13px;padding:4px 6px;min-height:32px;flex:0 1 auto}
   }
@@ -627,6 +695,14 @@
       <a href="#about">About</a>
       <a class="btn amber call" href="#book">Book service</a>
     </nav>
+  </div>
+  <!-- Appears only after this customer has completed a booking — the
+       "My Orders" pattern: a live-status option at the very top. -->
+  <div class="live-bar" id="live-bar" hidden>
+    <div class="wrap live-bar-in">
+      <a class="live-bar-link" href="#view-booking">View your booking · Live status</a>
+      <span class="live-bar-stage" id="live-bar-stage"></span>
+    </div>
   </div>
 </header>
 
@@ -795,11 +871,11 @@
               </select>
             </div>
             <div class="field">
-              <span class="f-label" id="day-label">Preferred day</span>
+              <span class="f-label" id="day-label">Preferred day <span class="hint">— tap one</span></span>
               <div class="chips" id="day-chips" role="group" aria-labelledby="day-label"></div>
             </div>
             <div class="field">
-              <span class="f-label" id="time-label">Preferred time</span>
+              <span class="f-label" id="time-label">Preferred time <span class="hint">— tap one</span></span>
               <div class="chips" id="time-chips" role="group" aria-labelledby="time-label">
                 <button class="chip time" type="button" aria-pressed="false" data-time="7:30 AM">7:30 AM</button>
                 <button class="chip time" type="button" aria-pressed="false" data-time="9:00 AM">9:00 AM</button>
@@ -829,7 +905,9 @@
               <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+Automotive%2C+1208+N+Gaffey+St+%23C%2C+San+Pedro%2C+CA+90731" target="_blank" rel="noopener">Leave a Google review</a>
             </div>
             <dl id="confirm-details"></dl>
+            <p class="c-sub" style="margin-top:16px">Want to follow your car while it is with us? Open <a href="#view-booking">View your booking · Live status</a> and enter this phone number — you will see your booking with its current stage, from Received through to Completed.</p>
             <div class="c-actions">
+              <a class="btn" href="#view-booking">View your booking · Live status</a>
               <button class="btn secondary" type="button" id="book-another">Book another vehicle</button>
             </div>
           </div>
@@ -838,11 +916,35 @@
     </div>
   </section>
 
-  <!-- 03 · Services — numbered ledger rows on the ink band -->
+  <!-- 03 · View your booking — a separate option from booking: the
+       customer enters the phone number they booked with and sees their
+       booking with the full stage line, current stage highlighted. -->
+  <section class="section" id="view-booking" hidden>
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="label">03 · View your booking</p>
+        <h2>Already booked? See where your car is</h2>
+        <p class="lede">This is separate from booking a service. Enter the same phone number you booked with, and your booking appears with the full stage line — Received, Inspection, In progress, Quality check, Ready for pickup, Completed — with the stage your car is at right now highlighted. When the owner moves your car to a new stage in the shop's dashboard, that same stage shows here.</p>
+      </div>
+      <form class="form-card track-lookup" id="track-form" novalidate>
+        <div class="form-error" id="track-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="t-phone">Phone number you booked with</label>
+          <input id="t-phone" type="tel" autocomplete="tel" placeholder="e.g. (310) 555-0123" required />
+        </div>
+        <button class="btn amber" type="submit">Show my booking</button>
+        <p class="form-note">Use the same number you put on the booking form. If the shop has moved your car to Inspection, Inspection is the stage you will see highlighted here.</p>
+      </form>
+      <div class="empty" id="track-empty" hidden>No booking found for that number yet. Check the number matches the one on your booking — or, if you have not booked yet, <a href="#book">book a service</a> first and your booking will appear here.</div>
+      <div class="track-results" id="track-results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 04 · Services — numbered ledger rows on the ink band -->
   <section class="section ink on-ink" id="services">
     <div class="wrap">
       <div class="section-head rv">
-        <p class="label">03 · Services</p>
+        <p class="label">04 · Services</p>
         <h2>We offer a wide range of car services</h2>
         <p class="lede">The whole car, not one part of it — every service below is done in this shop, by this team.</p>
       </div>
@@ -910,7 +1012,7 @@
     <div class="wrap about-grid">
       <div class="about-photo rv"><img src="assets/intro.webp" alt="A technician's gloved hands working in an engine bay" loading="lazy" width="1200" height="800" /></div>
       <div class="rv">
-        <p class="label">04 · About the shop</p>
+        <p class="label">05 · About the shop</p>
         <h2>We open it. We find it. We fix it.</h2>
         <p class="lede">Joe Bustamante owns San Pedro Automotive and leads the work in the shop himself — an ASE Master Technician on site, not behind a desk. San Pedro families have kept bringing their cars back to him for 20–30 years, foreign and domestic alike.</p>
       </div>
@@ -1245,6 +1347,9 @@
         }
         saveStore();
         renderDashboard();
+        /* The customer's "View your booking" reads the same store, so a
+           stage change here is the stage the customer sees. */
+        renderViewResults();
       });
     }
     renderMessages();
@@ -1504,6 +1609,7 @@
         var all = box.querySelectorAll(".chip");
         for(var j=0;j<all.length;j++) all[j].setAttribute("aria-pressed","false");
         this.setAttribute("aria-pressed","true");
+        box.classList.remove("missing");
         set(this.getAttribute(attr));
       });
     }
@@ -1603,6 +1709,14 @@
 
   /* ---------- Booking submit ---------- */
   var form = $("book-form");
+  /* A "still needed" mark clears itself the moment the customer
+     fixes that field — no need to submit again to see it clear. */
+  [["f-service","change"],["f-name","input"],["f-phone","input"],["f-year","input"],["f-make","change"],["f-model","change"]].forEach(function(pair){
+    $(pair[0]).addEventListener(pair[1], function(){
+      var f = this.closest ? this.closest(".field") : null;
+      if(f) f.classList.remove("invalid");
+    });
+  });
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     var service = $("f-service").value;
@@ -1616,30 +1730,59 @@
     var pickup = $("f-pickup").checked;
     var note = $("f-note").value.trim();
     var err = $("form-error");
-    var missing = [];
-    if(!service) missing.push("a service");
-    if(!name) missing.push("your name");
-    if(!phone) missing.push("your phone number");
-    if(!vehYear || !vehMake || !vehModel) missing.push("your vehicle's year, make and model");
-    if(!selectedDay) missing.push("a preferred day");
-    if(!selectedTime) missing.push("a preferred time");
-    if(missing.length){
-      err.textContent = "Please add " + missing.join(", ") + " so the shop can book you in.";
+    /* Every submit starts from a clean slate: stale "still needed"
+       marks from an earlier attempt are cleared before re-checking. */
+    var stale = form.querySelectorAll(".field.invalid");
+    for(var si=0; si<stale.length; si++) stale[si].classList.remove("invalid");
+    dayBox.classList.remove("missing");
+    $("time-chips").classList.remove("missing");
+    /* A missed item must never read as "nothing happened": each entry
+       names what is missing AND points at the exact control, which is
+       then outlined in the error colour while the page scrolls to the
+       first one. (Preferred contact and pick-up & drop are the only
+       optional extras — contact always has a value, pick-up is a
+       yes/no extra — so they are never blockers.) */
+    function flagControl(el){
+      if(el.classList.contains("chips")){ el.classList.add("missing"); return; }
+      var f = el.closest ? el.closest(".field") : null;
+      if(f) f.classList.add("invalid");
+    }
+    function goToControl(el){
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      var target = el.classList.contains("chips") ? el.querySelector(".chip") : el;
+      if(target && target.focus) setTimeout(function(){ target.focus({preventScroll:true}); }, 450);
+    }
+    function failWith(msg, el){
+      err.textContent = msg;
       err.hidden = false;
-      err.scrollIntoView({behavior:"smooth", block:"center"});
+      if(el){ flagControl(el); goToControl(el); }
+      else err.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+    var missing = [];
+    if(!service) missing.push({ text: "a service", el: $("f-service") });
+    if(!name) missing.push({ text: "your name", el: $("f-name") });
+    if(!phone) missing.push({ text: "your phone number", el: $("f-phone") });
+    if(!vehYear || !vehMake || !vehModel) missing.push({
+      text: "your vehicle's year, make and model",
+      el: !vehYear ? $("f-year") : (!vehMake ? $("f-make") : $("f-model"))
+    });
+    if(!selectedDay) missing.push({ text: "a preferred day (tap one of the day buttons)", el: dayBox });
+    if(!selectedTime) missing.push({ text: "a preferred time (tap one of the time buttons)", el: $("time-chips") });
+    if(missing.length){
+      for(var mi=0; mi<missing.length; mi++) flagControl(missing[mi].el);
+      failWith("Almost there — still needed: "
+        + missing.map(function(m){ return m.text; }).join(", ")
+        + ". They are marked in red in the form — add them and tap Book appointment again.",
+        missing[0].el);
       return;
     }
     var yearNum = Number(vehYear);
     if(!/^\d{4}$/.test(vehYear) || yearNum < 1950 || yearNum > new Date().getFullYear() + 1){
-      err.textContent = "Please check the vehicle year — it should be a 4-digit year, like 2019.";
-      err.hidden = false;
-      err.scrollIntoView({behavior:"smooth", block:"center"});
+      failWith("Please check the vehicle year — it should be a 4-digit year, like 2019.", $("f-year"));
       return;
     }
     if(phone.replace(/\D/g, "").length < 7){
-      err.textContent = "Please check the phone number — that one looks too short for the shop to call you back.";
-      err.hidden = false;
-      err.scrollIntoView({behavior:"smooth", block:"center"});
+      failWith("Please check the phone number — that one looks too short for the shop to call you back.", $("f-phone"));
       return;
     }
     err.hidden = true;
@@ -1652,6 +1795,11 @@
     };
     requests.push(req);
     saveStore();
+    /* Pre-fill "View your booking" with this number, so the customer can
+       open it straight from the confirmation and see this booking. */
+    viewDigits = phone;
+    $("t-phone").value = phone;
+    renderViewResults();
 
     $("confirm-details").innerHTML =
         '<dt>Request</dt><dd>' + esc(req.id) + '</dd>'
@@ -1674,9 +1822,112 @@
     resetModelSelect();
     selectedDay = null; selectedTime = null;
     clearChips(dayBox); clearChips($("time-chips"));
+    dayBox.classList.remove("missing");
+    $("time-chips").classList.remove("missing");
+    var markedFields = form.querySelectorAll(".field.invalid");
+    for(var fi=0; fi<markedFields.length; fi++) markedFields[fi].classList.remove("invalid");
+    $("form-error").hidden = true;
     form.hidden = false;
     $("f-service").focus();
   });
+
+  /* ---------- View your booking — the customer's status view ----------
+     A separate option from booking a service: the customer enters the
+     phone number they booked with and sees their booking with the full
+     stage line (Received → Inspection → In progress → Quality check →
+     Ready for pickup → Completed), the current stage highlighted. The
+     stages are the very ones the owner sets in the dashboard, read from
+     the same requests store — when the owner moves a job to Quality
+     check, this view shows Quality check for that customer. */
+  var STAGE_ORDER = ["received", "inspection", "inprogress", "quality", "ready", "completed"];
+  var STAGE_INFO = {
+    received:   "Your request is with the shop. They will call to confirm your time.",
+    inspection: "Your car is in inspection now — the shop is checking it over and confirming exactly what it needs.",
+    inprogress: "Inspection is done and the repair work is under way.",
+    quality:    "The work is finished and your car is on its final quality check.",
+    ready:      "Your car is ready for pickup — or watch for the drop-off if you asked for pick-up & drop.",
+    completed:  "All done — this job is completed. Thank you for bringing your car to San Pedro Automotive."
+  };
+  var viewDigits = "";
+  function digitsOf(s){ return String(s == null ? "" : s).replace(/\D/g, ""); }
+  function samePhone(a, b){
+    var x = digitsOf(a), y = digitsOf(b);
+    if(!x || !y) return false;
+    if(x === y) return true;
+    var shorter = x.length < y.length ? x : y;
+    var longer = x.length < y.length ? y : x;
+    return shorter.length >= 7 && longer.slice(-shorter.length) === shorter;
+  }
+  function stageLineHTML(status){
+    var idx = STAGE_ORDER.indexOf(status);
+    if(idx < 0) idx = 0;
+    var items = STAGE_ORDER.map(function(key, i){
+      var cls = i < idx ? "done" : (i === idx ? "current" : "");
+      return '<li class="' + cls + '"><span class="dot" aria-hidden="true"></span><span class="t-lab">' + STATUS[key].label + '</span></li>';
+    }).join("");
+    return '<ol class="tracker" aria-label="Booking progress — current stage: ' + STATUS[status].label + '">' + items + '</ol>';
+  }
+  /* The "View your booking · Live status" option follows the "My
+     Orders" pattern: it is not on the page for a visitor who has not
+     booked. Once this customer has a booking, it appears at the top
+     (the amber bar in the sticky header, naming the latest booking's
+     current stage) and the View your booking section opens up. */
+  function updateCustomerChrome(){
+    var has = requests.length > 0;
+    var bar = $("live-bar");
+    if(bar) bar.hidden = !has;
+    var sec = $("view-booking");
+    if(sec) sec.hidden = !has;
+    if(has){
+      var latest = requests[requests.length - 1];
+      var st = $("live-bar-stage");
+      if(st) st.textContent = latest.id + " · " + latest.service + " — now at: " + STATUS[latest.status].label;
+    }
+  }
+  function renderViewResults(){
+    updateCustomerChrome();
+    var box = $("track-results");
+    if(!box) return;
+    if(!viewDigits){ box.innerHTML = ""; return; }
+    var mine = requests.filter(function(r){ return samePhone(r.phone, viewDigits); });
+    var empty = $("track-empty");
+    if(empty) empty.hidden = mine.length > 0;
+    box.innerHTML = mine.slice().reverse().map(function(r){
+      return '<article class="job-card">'
+        + '<div class="req-top"><h3>' + esc(r.service) + (r.vehicle && r.vehicle !== "—" ? ' — ' + esc(r.vehicle) : '') + '</h3>'
+        + '<span class="status ' + STATUS[r.status].cls + '">' + STATUS[r.status].label + '</span></div>'
+        + '<p class="meta">' + esc(r.id) + ' · ' + esc(r.name) + ' · ' + esc(fmtDate(r.date)) + ' · ' + esc(r.time) + '</p>'
+        + '<p class="js-nowline">Now: <strong>' + STATUS[r.status].label + '</strong></p>'
+        + '<p class="js-desc">' + STAGE_INFO[r.status] + '</p>'
+        + stageLineHTML(r.status)
+        + '</article>';
+    }).join("");
+  }
+  $("track-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var phone = $("t-phone").value.trim();
+    var err = $("track-error");
+    if(digitsOf(phone).length < 7){
+      err.textContent = "Please enter the phone number you booked with — that number is how we find your booking.";
+      err.hidden = false;
+      err.scrollIntoView({behavior: "smooth", block: "center"});
+      return;
+    }
+    err.hidden = true;
+    viewDigits = phone;
+    renderViewResults();
+    var box = $("track-results");
+    if(box && box.innerHTML) box.scrollIntoView({behavior: "smooth", block: "nearest"});
+  });
+  /* On load: if this customer already completed a booking on this
+     device, the live-status option is already waiting at the top and
+     their booking is ready to open — no need to type the number again. */
+  if(requests.length){
+    var lastPhone = requests[requests.length - 1].phone;
+    viewDigits = lastPhone;
+    $("t-phone").value = lastPhone;
+  }
+  renderViewResults();
 
   /* ---------- Message box: San Pedro Assistant ----------
      Scripted answers use only the shop's real facts. Anything else a
@@ -1825,6 +2076,7 @@
     $("dashboard").hidden = true;
     document.body.style.overflow = "";
     window.scrollTo({top:0, behavior:"smooth"});
+    renderViewResults();
     $("owner-open").focus();
   });
 
