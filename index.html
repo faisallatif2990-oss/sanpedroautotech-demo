@@ -364,10 +364,7 @@
   /* Job status — the customer's view of the same stages the owner
      moves in the dashboard: a "Now" line, a plain-English description
      of the current stage, and a six-step tracker. */
-  .js-nowline{margin-top:12px;font-size:17px}
-  .js-nowline strong{color:var(--amber-ink)}
-  .js-desc{color:var(--ink-2);font-size:15.5px;margin-top:8px;max-width:42em}
-  .tracker{list-style:none;margin:20px 0 4px;padding:0;display:grid;grid-template-columns:repeat(6,1fr)}
+  .tracker{list-style:none;margin:4px 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr)}
   .tracker li{position:relative;text-align:center;padding:0 3px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .tracker li::before{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line-strong)}
   .tracker li:first-child::before{display:none}
@@ -921,11 +918,6 @@
        booking with the full stage line, current stage highlighted. -->
   <section class="section" id="view-booking" hidden>
     <div class="wrap">
-      <div class="section-head rv">
-        <p class="label">03 · View your booking</p>
-        <h2>Already booked? See where your car is</h2>
-        <p class="lede">This is separate from booking a service. Enter the same phone number you booked with, and your booking appears with the full stage line — Received, Inspection, In progress, Quality check, Ready for pickup, Completed — with the stage your car is at right now highlighted. When the owner moves your car to a new stage in the shop's dashboard, that same stage shows here. Once you have picked up your car and the shop marks the job Completed, the live status ends and this booking no longer appears.</p>
-      </div>
       <form class="form-card track-lookup" id="track-form" novalidate>
         <div class="form-error" id="track-error" role="alert" hidden></div>
         <div class="field">
@@ -933,7 +925,6 @@
           <input id="t-phone" type="tel" autocomplete="tel" placeholder="e.g. (310) 555-0123" required />
         </div>
         <button class="btn amber" type="submit">Show my booking</button>
-        <p class="form-note">Use the same number you put on the booking form. If the shop has moved your car to Inspection, Inspection is the stage you will see highlighted here.</p>
       </form>
       <div class="empty" id="track-empty" hidden>No booking found for that number yet. Check the number matches the one on your booking — or, if you have not booked yet, <a href="#book">book a service</a> first and your booking will appear here.</div>
       <div class="track-results" id="track-results" aria-live="polite"></div>
@@ -1857,14 +1848,6 @@
      the same requests store — when the owner moves a job to Quality
      check, this view shows Quality check for that customer. */
   var STAGE_ORDER = ["received", "inspection", "inprogress", "quality", "ready", "completed"];
-  var STAGE_INFO = {
-    received:   "Your request is with the shop. They will call to confirm your time.",
-    inspection: "Your car is in inspection now — the shop is checking it over and confirming exactly what it needs.",
-    inprogress: "Inspection is done and the repair work is under way.",
-    quality:    "The work is finished and your car is on its final quality check.",
-    ready:      "Your car is ready for pickup — or watch for the drop-off if you asked for pick-up & drop.",
-    completed:  "All done — this job is completed. Thank you for bringing your car to San Pedro Automotive."
-  };
   var viewDigits = "";
   function digitsOf(s){ return String(s == null ? "" : s).replace(/\D/g, ""); }
   function samePhone(a, b){
@@ -1930,11 +1913,6 @@
     if(empty) empty.hidden = mine.length > 0;
     box.innerHTML = mine.slice().reverse().map(function(r){
       return '<article class="job-card">'
-        + '<div class="req-top"><h3>' + esc(r.service) + (r.vehicle && r.vehicle !== "—" ? ' — ' + esc(r.vehicle) : '') + '</h3>'
-        + '<span class="status ' + STATUS[r.status].cls + '">' + STATUS[r.status].label + '</span></div>'
-        + '<p class="meta">' + esc(r.id) + ' · ' + esc(r.name) + ' · ' + esc(fmtDate(r.date)) + ' · ' + esc(r.time) + '</p>'
-        + '<p class="js-nowline">Now: <strong>' + STATUS[r.status].label + '</strong></p>'
-        + '<p class="js-desc">' + STAGE_INFO[r.status] + '</p>'
         + stageLineHTML(r.status)
         + '</article>';
     }).join("");
