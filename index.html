@@ -1284,9 +1284,23 @@
       if(typeof data.seq === "number" && isFinite(data.seq)) seq = data.seq;
       if(typeof data.ownerCodeHash === "string" && data.ownerCodeHash) ownerCodeHash = data.ownerCodeHash;
       /* Normalise anything half-formed so rendering never trips over it. */
+      var stampedLegacy = false;
       for(var i=0;i<requests.length;i++){
         if(!STATUS[requests[i].status]) requests[i].status = "received";
+        /* A completed job keeps its live status for 15 minutes after
+           completion, counted from completedAt. Jobs completed before
+           that timestamp existed are stamped with the load time once,
+           so they get their 15 minutes from this load, not forever. */
+        if(requests[i].status === "completed"
+           && (typeof requests[i].completedAt !== "number" || !isFinite(requests[i].completedAt))){
+          requests[i].completedAt = Date.now();
+          stampedLegacy = true;
+        }
+        if(requests[i].status !== "completed" && requests[i].completedAt){
+          delete requests[i].completedAt;
+        }
       }
+      if(stampedLegacy) saveStore();
       for(var j=0;j<messages.length;j++){
         if(!Array.isArray(messages[j].replies)) messages[j].replies = [];
       }
@@ -1343,7 +1357,20 @@
       selects[i].addEventListener("change", function(){
         var id = this.getAttribute("data-status-for");
         for(var j=0;j<requests.length;j++){
-          if(requests[j].id===id){ requests[j].status = this.value; break; }
+          if(requests[j].id===id){
+            var prevStatus = requests[j].status;
+            requests[j].status = this.value;
+            /* Completing a job starts its 15-minute countdown: the
+               customer keeps seeing Completed for 15 minutes from
+               this moment, then the live status ends. Moving a job
+               back out of Completed clears the stamp. */
+            if(this.value === "completed" && prevStatus !== "completed"){
+              requests[j].completedAt = Date.now();
+            } else if(this.value !== "completed"){
+              delete requests[j].completedAt;
+            }
+            break;
+          }
         }
         saveStore();
         renderDashboard();
@@ -1869,27 +1896,68 @@
   }
   /* The "View your booking · Live status" option follows the "My
      Orders" pattern: it is not on the page for a visitor who has not
-     booked. Once this customer has a booking, it appears at the top
-     (the amber bar in the sticky header, naming the latest booking's
-     current stage) and the View your booking section opens up. */
+     booked — no booking, nothing shows. Once this customer has a
+     booking, it appears at the top (the amber bar in the sticky
+     header) and the View your booking section opens up. When a job
+     reaches Completed, the bar keeps showing Completed for 15
+     minutes after completion — then it ends: it disappears
+     completely, exactly as if there were no booking, so the next
+     booking starts fresh. If another booking is still active, that
+     one is what shows. */
+  var COMPLETED_GRACE_MS = 15 * 60 * 1000;
+  function isLiveForCustomer(r){
+    if(r.status !== "completed") return true;
+    if(typeof r.completedAt !== "number" || !isFinite(r.completedAt)) return true;
+    return (Date.now() - r.completedAt) < COMPLETED_GRACE_MS;
+  }
+  /* The booking the top bar names: the latest still-active booking
+     if there is one, otherwise a booking completed within its
+     15 minutes, otherwise nothing. */
+  function barBooking(){
+    var active = null, recentDone = null;
+    for(var i=0;i<requests.length;i++){
+      if(requests[i].status !== "completed") active = requests[i];
+      else if(isLiveForCustomer(requests[i])) recentDone = requests[i];
+    }
+    return active || recentDone;
+  }
+  /* While a completed booking is inside its 15 minutes, arm a timer
+     for the moment the grace runs out, so the bar and the booking
+     view end on time even if the page is left open. */
+  var expiryTimer = null;
+  function scheduleCompletedExpiry(){
+    if(expiryTimer){ clearTimeout(expiryTimer); expiryTimer = null; }
+    var now = Date.now(), next = null;
+    for(var i=0;i<requests.length;i++){
+      var r = requests[i];
+      if(r.status === "completed" && typeof r.completedAt === "number" && isFinite(r.completedAt)){
+        var at = r.completedAt + COMPLETED_GRACE_MS;
+        if(at > now && (next === null || at < next)) next = at;
+      }
+    }
+    if(next !== null){
+      expiryTimer = setTimeout(function(){ expiryTimer = null; renderViewResults(); }, next - now + 250);
+    }
+  }
   function updateCustomerChrome(){
-    var has = requests.length > 0;
+    var shown = barBooking();
+    var has = !!shown;
     var bar = $("live-bar");
     if(bar) bar.hidden = !has;
     var sec = $("view-booking");
     if(sec) sec.hidden = !has;
     if(has){
-      var latest = requests[requests.length - 1];
       var st = $("live-bar-stage");
-      if(st) st.textContent = latest.id + " · " + latest.service + " — now at: " + STATUS[latest.status].label;
+      if(st) st.textContent = shown.id + " · " + shown.service + " — now at: " + STATUS[shown.status].label;
     }
+    scheduleCompletedExpiry();
   }
   function renderViewResults(){
     updateCustomerChrome();
     var box = $("track-results");
     if(!box) return;
     if(!viewDigits){ box.innerHTML = ""; return; }
-    var mine = requests.filter(function(r){ return samePhone(r.phone, viewDigits); });
+    var mine = requests.filter(function(r){ return samePhone(r.phone, viewDigits) && isLiveForCustomer(r); });
     var empty = $("track-empty");
     if(empty) empty.hidden = mine.length > 0;
     box.innerHTML = mine.slice().reverse().map(function(r){
@@ -1919,13 +1987,17 @@
     var box = $("track-results");
     if(box && box.innerHTML) box.scrollIntoView({behavior: "smooth", block: "nearest"});
   });
-  /* On load: if this customer already completed a booking on this
-     device, the live-status option is already waiting at the top and
-     their booking is ready to open — no need to type the number again. */
-  if(requests.length){
-    var lastPhone = requests[requests.length - 1].phone;
-    viewDigits = lastPhone;
-    $("t-phone").value = lastPhone;
+  /* On load: if this customer has a booking still showing on this
+     device (active, or completed within its 15 minutes), the
+     live-status option is already waiting at the top and their
+     booking is ready to open — no need to type the number again.
+     A booking whose 15 minutes have run out no longer counts. */
+  for(var pi=requests.length-1; pi>=0; pi--){
+    if(isLiveForCustomer(requests[pi])){
+      viewDigits = requests[pi].phone;
+      $("t-phone").value = requests[pi].phone;
+      break;
+    }
   }
   renderViewResults();
 
