@@ -503,6 +503,65 @@
   .dash-box-head h3{font-size:21px;font-family:"Fraunces",Georgia,serif;font-weight:600}
   .dash-count{font-size:14px;font-weight:800;background:var(--amber);color:#171310;border-radius:999px;padding:3px 12px;font-variant-numeric:tabular-nums;flex:0 0 auto}
   .dash-box-sub{color:var(--ink-2);font-size:15px;margin-top:8px;max-width:48em}
+  /* Jobs calendar — light and roomy on purpose: one quiet month grid
+     with generous padding, thin lines and a single amber highlight.
+     It sits at the top of the Jobs box and chooses which day's jobs
+     the list below shows. */
+  .dash-cal{
+    background:var(--sheet);border:1px solid var(--line);border-radius:10px;
+    padding:20px 22px 22px;margin-top:20px;max-width:520px;
+  }
+  .dash-cal-head{display:flex;align-items:center;gap:10px}
+  .dash-cal-title{
+    font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:19px;color:var(--ink);
+    flex:1 1 auto;text-align:center;
+  }
+  .dash-cal-nav{
+    flex:0 0 40px;width:40px;height:40px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--line-strong);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease);
+  }
+  .dash-cal-nav:hover{background:rgba(241,235,218,.07);border-color:var(--amber-deep)}
+  .dash-cal-nav svg{width:16px;height:16px}
+  .dash-cal-today{
+    flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--line-strong);color:var(--amber-ink);
+    font-weight:700;font-size:14.5px;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease);
+  }
+  .dash-cal-today:hover{background:var(--amber-tint);border-color:var(--amber-deep)}
+  .dash-cal-week,.dash-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dash-cal-week{margin-top:18px}
+  .dash-cal-week span{
+    text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-3);padding:4px 0;
+  }
+  .dash-cal-grid{margin-top:4px}
+  .dash-cal-blank{min-height:44px}
+  .dash-cal-day{
+    position:relative;min-height:44px;border:1.5px solid transparent;border-radius:999px;
+    background:transparent;color:var(--ink);cursor:pointer;
+    font-size:15.5px;font-weight:500;font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;justify-content:center;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease);
+  }
+  .dash-cal-day:hover{background:rgba(241,235,218,.07)}
+  .dash-cal-day .dot{
+    position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:999px;background:var(--amber);
+  }
+  .dash-cal-day.is-today{border-color:var(--line-strong);font-weight:700}
+  .dash-cal-day.is-selected{background:var(--amber);border-color:var(--amber);color:#171310;font-weight:800}
+  .dash-cal-day.is-selected .dot{background:#171310}
+  .dash-day-label{margin-top:18px;font-size:16.5px;color:var(--ink)}
+  .dash-day-label strong{font-weight:800}
+  .dash-day-label .ddl-count{color:var(--ink-2);font-size:15px}
+  @media (max-width:640px){
+    .dash-cal{padding:16px 14px 18px;max-width:none}
+    .dash-cal-day{min-height:40px;font-size:15px}
+    .dash-cal-blank{min-height:40px}
+  }
   .dash-msg{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
   .dash-msg h3{font-size:18px}
   .dash-msg .meta{color:var(--ink-2);font-size:15px;margin-top:4px}
@@ -1031,6 +1090,17 @@
           <span class="dash-count" id="job-count">0</span>
         </div>
         <p class="dash-box-sub">Booking requests from the booking form. Move each job along as the work progresses — received, inspection, in progress, quality check, ready for pickup, completed.</p>
+        <div class="dash-cal" id="dash-cal">
+          <div class="dash-cal-head">
+            <button class="dash-cal-nav" type="button" id="dash-cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <p class="dash-cal-title" id="dash-cal-title"></p>
+            <button class="dash-cal-today" type="button" id="dash-cal-today">Today</button>
+            <button class="dash-cal-nav" type="button" id="dash-cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="dash-cal-week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="dash-cal-grid" id="dash-cal-grid" role="group" aria-label="Choose a day to see its jobs"></div>
+        </div>
+        <p class="dash-day-label" id="dash-day-label"></p>
         <div class="empty" id="dash-empty" style="margin-top:16px;max-width:none">No service requests yet. New requests from the booking form appear here straight away.</div>
         <div class="dash-table" id="dash-list" style="margin-top:16px"></div>
       </div>
@@ -1298,8 +1368,72 @@
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   }
 
+  /* ---------- Dashboard jobs calendar ----------
+     Jobs are grouped by their booked (preferred) date — r.date — and
+     the Jobs list shows ONE day at a time. The main view is always
+     TODAY: dashFollowToday stays true until the owner deliberately
+     picks another date on the calendar, and while it is true the
+     selected day is re-read from the clock on every render and on a
+     half-minute tick, so when a new day begins the view rolls over
+     on its own — yesterday's jobs leave the main view and stay filed
+     under yesterday's date, one tap away on the calendar. Nothing is
+     ever deleted or cleared by hand. */
+  var dashTodayIso = isoOf(new Date());
+  var dashSelectedDate = dashTodayIso;
+  var dashFollowToday = true;
+  var dashCalCursor = new Date();
+  dashCalCursor.setDate(1);
+  function dashParseIso(iso){
+    var p = String(iso || "").split("-");
+    if(p.length !== 3) return null;
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function renderDashCalendar(){
+    var title = $("dash-cal-title"), grid = $("dash-cal-grid");
+    if(!title || !grid) return;
+    var year = dashCalCursor.getFullYear(), month = dashCalCursor.getMonth();
+    title.textContent = dashCalCursor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    var counts = {};
+    for(var c = 0; c < requests.length; c++) counts[requests[c].date] = (counts[requests[c].date] || 0) + 1;
+    var firstDow = new Date(year, month, 1).getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var cells = "";
+    for(var b = 0; b < firstDow; b++) cells += '<span class="dash-cal-blank" aria-hidden="true"></span>';
+    for(var d = 1; d <= daysInMonth; d++){
+      var iso = isoOf(new Date(year, month, d));
+      var n = counts[iso] || 0;
+      var cls = "dash-cal-day"
+        + (iso === dashTodayIso ? " is-today" : "")
+        + (iso === dashSelectedDate ? " is-selected" : "");
+      var label = fmtDate(iso) + (iso === dashTodayIso ? " (today)" : "") + (n ? " — " + n + (n === 1 ? " job" : " jobs") : " — no jobs");
+      cells += '<button class="' + cls + '" type="button" data-cal-date="' + iso + '" aria-label="' + esc(label) + '"'
+        + (iso === dashSelectedDate ? ' aria-current="date"' : '') + '>' + d
+        + (n ? '<span class="dot" aria-hidden="true"></span>' : '') + '</button>';
+    }
+    grid.innerHTML = cells;
+    var dayBtns = grid.querySelectorAll("[data-cal-date]");
+    for(var i = 0; i < dayBtns.length; i++){
+      dayBtns[i].addEventListener("click", function(){
+        dashSelectedDate = this.getAttribute("data-cal-date");
+        dashFollowToday = dashSelectedDate === isoOf(new Date());
+        renderDashboard();
+      });
+    }
+  }
+
   /* ---------- Dashboard ---------- */
   function renderDashboard(){
+    /* Automatic day rollover: while the owner is on the main (today)
+       view, a new day means a fresh list — re-read today from the
+       clock and move the calendar to the new day with it. */
+    if(dashFollowToday){
+      var nowIso = isoOf(new Date());
+      if(nowIso !== dashSelectedDate){
+        dashSelectedDate = nowIso;
+        dashCalCursor = new Date(); dashCalCursor.setDate(1);
+      }
+      dashTodayIso = nowIso;
+    }
     var total = requests.length;
     var nNew = requests.filter(function(r){return r.status==="received";}).length;
     var nActive = requests.filter(function(r){return r.status!=="completed"&&r.status!=="received";}).length;
@@ -1308,9 +1442,27 @@
     $("stat-new").textContent = nNew;
     $("stat-active").textContent = nActive;
     $("stat-done").textContent = nDone;
-    $("job-count").textContent = total;
-    $("dash-empty").hidden = total>0;
-    $("dash-list").innerHTML = requests.slice().reverse().map(function(r){
+    renderDashCalendar();
+    /* The list below the calendar: only the selected day's jobs. */
+    var dayJobs = requests.filter(function(r){ return r.date === dashSelectedDate; });
+    var isToday = dashSelectedDate === isoOf(new Date());
+    $("job-count").textContent = dayJobs.length;
+    var dayLabel = $("dash-day-label");
+    if(dayLabel){
+      dayLabel.innerHTML = "<strong>" + (isToday ? "Today" : esc(fmtDate(dashSelectedDate))) + "</strong>"
+        + (isToday ? ' <span class="ddl-count">· ' + esc(fmtDate(dashSelectedDate)) + "</span>" : "")
+        + ' <span class="ddl-count">— ' + dayJobs.length + (dayJobs.length === 1 ? " job" : " jobs") + "</span>";
+    }
+    var emptyEl = $("dash-empty");
+    emptyEl.hidden = dayJobs.length > 0;
+    if(dayJobs.length === 0){
+      emptyEl.textContent = total === 0
+        ? "No service requests yet. New requests from the booking form appear here straight away."
+        : (isToday
+          ? "No jobs booked for today. Pick another day on the calendar to see its jobs."
+          : "No jobs booked for " + fmtDate(dashSelectedDate) + ". Tap Today on the calendar to jump back to today.");
+    }
+    $("dash-list").innerHTML = dayJobs.slice().reverse().map(function(r){
       var opts = Object.keys(STATUS).map(function(key){
         return '<option value="' + key + '"' + (r.status===key?" selected":"") + '>' + STATUS[key].label + '</option>';
       }).join("");
@@ -1353,6 +1505,37 @@
     }
     renderMessages();
   }
+
+  /* Calendar month navigation + the Today shortcut, wired once —
+     the day buttons themselves are re-wired on every calendar render. */
+  var calPrev = $("dash-cal-prev"), calNext = $("dash-cal-next"), calToday = $("dash-cal-today");
+  if(calPrev) calPrev.addEventListener("click", function(){
+    dashCalCursor = new Date(dashCalCursor.getFullYear(), dashCalCursor.getMonth() - 1, 1);
+    renderDashCalendar();
+  });
+  if(calNext) calNext.addEventListener("click", function(){
+    dashCalCursor = new Date(dashCalCursor.getFullYear(), dashCalCursor.getMonth() + 1, 1);
+    renderDashCalendar();
+  });
+  if(calToday) calToday.addEventListener("click", function(){
+    dashSelectedDate = isoOf(new Date());
+    dashTodayIso = dashSelectedDate;
+    dashFollowToday = true;
+    dashCalCursor = new Date(); dashCalCursor.setDate(1);
+    renderDashboard();
+  });
+  /* Day rollover while the dashboard sits open: check the clock every
+     half minute, and when the date has changed under a today view,
+     re-render so the new day starts fresh on its own — the previous
+     day's jobs stay stored under their own date on the calendar. */
+  setInterval(function(){
+    var t = isoOf(new Date());
+    if(t !== dashTodayIso){
+      dashTodayIso = t;
+      if(dashFollowToday && ownerSignedIn) renderDashboard();
+      else if(ownerSignedIn) renderDashCalendar();
+    }
+  }, 30000);
 
   /* Assistant messages box — no job statuses here. Each message shows
      who sent it and what they wrote, plus a reply box. Sending a reply
