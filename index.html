@@ -1118,8 +1118,11 @@
   </div>
 </footer>
 
-<!-- Message the shop — side pop-up panel, opened by the floating chat button -->
-<div class="chat-panel" id="chat-panel" role="dialog" aria-label="Message the shop" hidden>
+<!-- Message the shop — side pop-up panel, opened by the floating chat
+     button and by the nav / footer "Message" links. This panel IS the
+     #message destination those links point to: it carries id="message"
+     so the anchor has a real target in the page. -->
+<div class="chat-panel" id="message" role="dialog" aria-label="Message the shop" hidden>
   <div class="chat-panel-head">
     <div class="assistant-id">
       <span class="assistant-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
@@ -1160,7 +1163,7 @@
 </div>
 
 <!-- Floating chat button — opens the message pop-up in place -->
-<button class="chat-fab" type="button" id="chat-fab" aria-label="Message the shop" aria-haspopup="dialog" aria-controls="chat-panel" aria-expanded="false">
+<button class="chat-fab" type="button" id="chat-fab" aria-label="Message the shop" aria-haspopup="dialog" aria-controls="message" aria-expanded="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
 </button>
 
@@ -2043,7 +2046,7 @@
 
   /* ---------- Floating chat button → side pop-up panel ---------- */
   var fab = $("chat-fab");
-  var panel = $("chat-panel");
+  var panel = $("message");
   function openChat(){
     panel.hidden = false;
     fab.setAttribute("aria-expanded", "true");
@@ -2060,12 +2063,20 @@
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape" && !panel.hidden){ closeChat(); fab.focus(); }
   });
-  /* Nav and footer "Message" links open the same pop-up — there is no
-     message section in the page flow any more. */
+  /* Nav and footer "Message" links open this pop-up. The panel itself
+     carries id="message", so the links' anchor target really exists in
+     the page; the click handler opens the panel in place instead of
+     jumping. Arriving at #message any other way — a refresh or a
+     bookmark on that hash — opens the panel too, so the link can
+     never land on nothing. */
   var msgLinks = document.querySelectorAll('a[href="#message"]');
   for(var ml=0; ml<msgLinks.length; ml++){
     msgLinks[ml].addEventListener("click", function(ev){ ev.preventDefault(); openChat(); });
   }
+  if(window.location.hash === "#message") openChat();
+  window.addEventListener("hashchange", function(){
+    if(window.location.hash === "#message") openChat();
+  });
   /* Section links inside the panel (support options, chat answers) close
      the panel first, then the browser's anchor jump takes over. */
   panel.addEventListener("click", function(ev){
