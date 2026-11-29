@@ -905,7 +905,7 @@
               <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+Automotive%2C+1208+N+Gaffey+St+%23C%2C+San+Pedro%2C+CA+90731" target="_blank" rel="noopener">Leave a Google review</a>
             </div>
             <dl id="confirm-details"></dl>
-            <p class="c-sub" style="margin-top:16px">Want to follow your car while it is with us? Open <a href="#view-booking">View your booking · Live status</a> and enter this phone number — you will see your booking with its current stage, from Received through to Completed.</p>
+            <p class="c-sub" style="margin-top:16px">Want to follow your car while it is with us? Open <a href="#view-booking">View your booking · Live status</a> and enter this phone number — you will see your booking with its current stage, from Received through to Ready for pickup. Once you have picked up your car and the shop marks the job Completed, the live status ends.</p>
             <div class="c-actions">
               <a class="btn" href="#view-booking">View your booking · Live status</a>
               <button class="btn secondary" type="button" id="book-another">Book another vehicle</button>
@@ -924,7 +924,7 @@
       <div class="section-head rv">
         <p class="label">03 · View your booking</p>
         <h2>Already booked? See where your car is</h2>
-        <p class="lede">This is separate from booking a service. Enter the same phone number you booked with, and your booking appears with the full stage line — Received, Inspection, In progress, Quality check, Ready for pickup, Completed — with the stage your car is at right now highlighted. When the owner moves your car to a new stage in the shop's dashboard, that same stage shows here.</p>
+        <p class="lede">This is separate from booking a service. Enter the same phone number you booked with, and your booking appears with the full stage line — Received, Inspection, In progress, Quality check, Ready for pickup, Completed — with the stage your car is at right now highlighted. When the owner moves your car to a new stage in the shop's dashboard, that same stage shows here. Once you have picked up your car and the shop marks the job Completed, the live status ends and this booking no longer appears.</p>
       </div>
       <form class="form-card track-lookup" id="track-form" novalidate>
         <div class="form-error" id="track-error" role="alert" hidden></div>
@@ -1284,23 +1284,14 @@
       if(typeof data.seq === "number" && isFinite(data.seq)) seq = data.seq;
       if(typeof data.ownerCodeHash === "string" && data.ownerCodeHash) ownerCodeHash = data.ownerCodeHash;
       /* Normalise anything half-formed so rendering never trips over it. */
-      var stampedLegacy = false;
       for(var i=0;i<requests.length;i++){
         if(!STATUS[requests[i].status]) requests[i].status = "received";
-        /* A completed job keeps its live status for 15 minutes after
-           completion, counted from completedAt. Jobs completed before
-           that timestamp existed are stamped with the load time once,
-           so they get their 15 minutes from this load, not forever. */
-        if(requests[i].status === "completed"
-           && (typeof requests[i].completedAt !== "number" || !isFinite(requests[i].completedAt))){
-          requests[i].completedAt = Date.now();
-          stampedLegacy = true;
-        }
-        if(requests[i].status !== "completed" && requests[i].completedAt){
-          delete requests[i].completedAt;
-        }
+        /* Older saves carried a completedAt stamp from a former timed
+           grace period. Live tracking now ends the moment a job is
+           marked Completed, so the stamp means nothing — drop it
+           wherever it lingers. */
+        if(requests[i].completedAt) delete requests[i].completedAt;
       }
-      if(stampedLegacy) saveStore();
       for(var j=0;j<messages.length;j++){
         if(!Array.isArray(messages[j].replies)) messages[j].replies = [];
       }
@@ -1358,17 +1349,13 @@
         var id = this.getAttribute("data-status-for");
         for(var j=0;j<requests.length;j++){
           if(requests[j].id===id){
-            var prevStatus = requests[j].status;
             requests[j].status = this.value;
-            /* Completing a job starts its 15-minute countdown: the
-               customer keeps seeing Completed for 15 minutes from
-               this moment, then the live status ends. Moving a job
-               back out of Completed clears the stamp. */
-            if(this.value === "completed" && prevStatus !== "completed"){
-              requests[j].completedAt = Date.now();
-            } else if(this.value !== "completed"){
-              delete requests[j].completedAt;
-            }
+            /* Marking a job Completed ends its live tracking at once:
+               renderViewResults() below re-renders the customer's view
+               from this same store, so the live bar and the booking
+               view disappear the moment Completed is set — after Ready
+               for pickup, once the customer has picked up the car.
+               There is no timed grace period. */
             break;
           }
         }
@@ -1898,46 +1885,25 @@
      Orders" pattern: it is not on the page for a visitor who has not
      booked — no booking, nothing shows. Once this customer has a
      booking, it appears at the top (the amber bar in the sticky
-     header) and the View your booking section opens up. When a job
-     reaches Completed, the bar keeps showing Completed for 15
-     minutes after completion — then it ends: it disappears
-     completely, exactly as if there were no booking, so the next
-     booking starts fresh. If another booking is still active, that
-     one is what shows. */
-  var COMPLETED_GRACE_MS = 15 * 60 * 1000;
+     header) and the View your booking section opens up. Live
+     tracking runs through every stage up to Ready for pickup, while
+     the car is still with the shop. It ends the moment the owner
+     marks the job Completed — after the customer has picked up the
+     car: the bar and the booking view disappear completely, exactly
+     as if there were no booking, so the next booking starts fresh.
+     There is no timed grace period. If another booking is still
+     active, that one is what shows. */
   function isLiveForCustomer(r){
-    if(r.status !== "completed") return true;
-    if(typeof r.completedAt !== "number" || !isFinite(r.completedAt)) return true;
-    return (Date.now() - r.completedAt) < COMPLETED_GRACE_MS;
+    return r.status !== "completed";
   }
-  /* The booking the top bar names: the latest still-active booking
-     if there is one, otherwise a booking completed within its
-     15 minutes, otherwise nothing. */
+  /* The booking the top bar names: the latest still-active booking,
+     or nothing once every booking has been marked Completed. */
   function barBooking(){
-    var active = null, recentDone = null;
+    var active = null;
     for(var i=0;i<requests.length;i++){
       if(requests[i].status !== "completed") active = requests[i];
-      else if(isLiveForCustomer(requests[i])) recentDone = requests[i];
     }
-    return active || recentDone;
-  }
-  /* While a completed booking is inside its 15 minutes, arm a timer
-     for the moment the grace runs out, so the bar and the booking
-     view end on time even if the page is left open. */
-  var expiryTimer = null;
-  function scheduleCompletedExpiry(){
-    if(expiryTimer){ clearTimeout(expiryTimer); expiryTimer = null; }
-    var now = Date.now(), next = null;
-    for(var i=0;i<requests.length;i++){
-      var r = requests[i];
-      if(r.status === "completed" && typeof r.completedAt === "number" && isFinite(r.completedAt)){
-        var at = r.completedAt + COMPLETED_GRACE_MS;
-        if(at > now && (next === null || at < next)) next = at;
-      }
-    }
-    if(next !== null){
-      expiryTimer = setTimeout(function(){ expiryTimer = null; renderViewResults(); }, next - now + 250);
-    }
+    return active;
   }
   function updateCustomerChrome(){
     var shown = barBooking();
@@ -1950,7 +1916,6 @@
       var st = $("live-bar-stage");
       if(st) st.textContent = shown.id + " · " + shown.service + " — now at: " + STATUS[shown.status].label;
     }
-    scheduleCompletedExpiry();
   }
   function renderViewResults(){
     updateCustomerChrome();
@@ -1987,11 +1952,11 @@
     var box = $("track-results");
     if(box && box.innerHTML) box.scrollIntoView({behavior: "smooth", block: "nearest"});
   });
-  /* On load: if this customer has a booking still showing on this
-     device (active, or completed within its 15 minutes), the
-     live-status option is already waiting at the top and their
-     booking is ready to open — no need to type the number again.
-     A booking whose 15 minutes have run out no longer counts. */
+  /* On load: if this customer has a booking still in progress on
+     this device, the live-status option is already waiting at the
+     top and their booking is ready to open — no need to type the
+     number again. A booking the shop has marked Completed no
+     longer counts: its live tracking has ended. */
   for(var pi=requests.length-1; pi>=0; pi--){
     if(isLiveForCustomer(requests[pi])){
       viewDigits = requests[pi].phone;
