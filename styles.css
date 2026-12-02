@@ -1,0 +1,705 @@
+  :root{
+    color-scheme: dark;
+    --paper:#12100B;
+    --paper-2:#181410;
+    --sheet:#1E1A13;
+    --ink:#F1EBDA;
+    --ink-deep:#0B0906;
+    --ink-2:#B8AF97;
+    --ink-3:#968C74;
+    --amber:#E9A13B;
+    --amber-deep:#C9821E;
+    --amber-ink:#E9A13B;
+    --amber-tint:rgba(233,161,59,.14);
+    --line:#2C2719;
+    --line-strong:#4A4230;
+    --on-ink:#E9E2D0;
+    --on-ink-2:#B7AE97;
+    --line-ink:rgba(250,247,240,.14);
+    --field:#161310;
+    --ok:#57C57B;
+    --ok-bg:#15301D;
+    --err:#F08A80;
+    --err-bg:#3B1D19;
+    --focus:#E9A13B;
+    --ease:cubic-bezier(0.22,1,0.36,1);
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px;line-height:1.55;font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{margin:0;color:var(--ink)}
+  .serif{font-family:"Fraunces",Georgia,"Times New Roman",serif}
+  h1,h2{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.06;letter-spacing:-.01em}
+  h1{font-size:clamp(48px,6.4vw,94px)}
+  h2{font-size:clamp(34px,4vw,52px)}
+  h3{font-weight:700;line-height:1.25}
+  p{margin:0}
+  img{display:block;max-width:100%}
+  a{color:var(--amber-ink)}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+  button,select,input,textarea{font:inherit;color:inherit}
+  button,select,input:not([type="checkbox"]),textarea,a.btn{min-height:44px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+  .tnum{font-variant-numeric:tabular-nums}
+  section[id]{scroll-margin-top:92px}
+
+  /* Section labels — numbered like work-order lines */
+  .label{
+    font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--amber-ink);margin:0 0 14px;
+  }
+  .on-ink .label{color:var(--amber)}
+  .lede{color:var(--ink-2);font-size:17.5px;max-width:36em;margin-top:16px}
+  .on-ink .lede{color:var(--on-ink-2)}
+  .section{padding:104px 0;position:relative}
+  .section.white{background:var(--sheet)}
+  .section.paper2{background:var(--paper-2)}
+  .section.ink{background:var(--ink-deep);color:var(--on-ink)}
+  .section.ink h2{color:#FBF7EA}
+  .section-head{max-width:720px}
+
+  /* Underline that draws itself on hover, for text links */
+  .u-line{
+    text-decoration:none;
+    background-image:linear-gradient(currentColor,currentColor);
+    background-size:0% 1.5px;background-repeat:no-repeat;background-position:0 100%;
+    transition:background-size .25s var(--ease);
+    padding-bottom:2px;
+  }
+  .u-line:hover,.u-line:focus-visible{background-size:100% 1.5px}
+
+  /* Buttons — one style everywhere: solid ink or amber, small radius */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--amber);color:#171310;border:1.5px solid var(--amber);
+    font-weight:700;font-size:16px;text-decoration:none;padding:0 26px;min-height:52px;border-radius:8px;cursor:pointer;
+    transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .16s var(--ease-out);
+  }
+  .btn:hover{background:var(--amber-deep);border-color:var(--amber-deep)}
+  .btn:active{transform:scale(.97)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#171310}
+  .btn.amber:hover{background:var(--amber-deep);border-color:var(--amber-deep)}
+  .btn.secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn.secondary:hover{background:rgba(241,235,218,.08);color:var(--ink)}
+  .btn.outline-w{background:transparent;color:#FBF7EA;border-color:rgba(251,247,234,.85)}
+  .btn.outline-w:hover{background:#FBF7EA;color:var(--ink);border-color:#FBF7EA}
+  .btn.small{min-height:44px;padding:0 20px;font-size:15px}
+  .btn.call{white-space:nowrap}
+  .btn[disabled]{opacity:.55;cursor:default}
+
+  /* Top line */
+  .topbar{background:var(--ink-deep);color:var(--on-ink-2);font-size:13.5px}
+  .topbar-in{display:flex;align-items:center;gap:16px;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+  .topbar-meta{display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+  .topbar-meta span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .topbar-meta svg{width:14px;height:14px;color:var(--amber);flex:0 0 14px}
+  .topbar a{color:#FBF7EA;text-decoration:none;font-weight:700;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* Sticky header */
+  header.site{
+    background:var(--paper);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:40;
+  }
+  .header-in{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-height:44px}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;border-radius:8px;background:var(--amber);
+    color:#171310;display:flex;align-items:center;justify-content:center;
+  }
+  .brand-mark svg{width:22px;height:22px}
+  .brand-name{
+    font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:20px;line-height:1.05;
+    letter-spacing:.015em;text-transform:uppercase;display:block;white-space:nowrap;
+  }
+  .brand-sub{font-size:11.5px;color:var(--ink-2);line-height:1.3;display:block;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  nav.main{margin-left:auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  nav.main a{
+    color:var(--ink);text-decoration:none;font-weight:600;font-size:15.5px;padding:5px 10px;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;min-height:36px;
+    transition:background-color .18s var(--ease),color .18s var(--ease);
+  }
+  nav.main a:hover,nav.main a:focus-visible,nav.main a:active,nav.main a.active{
+    background:var(--amber);color:#000;
+  }
+  nav.main a.btn{margin-left:10px;border-radius:8px}
+  nav.main a.btn:hover,nav.main a.btn:focus-visible,nav.main a.btn:active{background:var(--amber-deep);color:#000}
+  a.btn.header-call{display:none}
+
+  /* Live-status bar — sits at the top inside the sticky header, and
+     only appears once this customer has a booking to follow. */
+  .live-bar{background:var(--amber);color:#171310;border-top:1px solid var(--amber-deep)}
+  .live-bar[hidden]{display:none}
+  .live-bar-in{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .live-bar-link{
+    color:#171310;font-weight:800;text-decoration:none;font-size:16px;
+    display:inline-flex;align-items:center;min-height:36px;
+  }
+  .live-bar-link::before{
+    content:"";width:9px;height:9px;flex:0 0 9px;border-radius:999px;background:#171310;margin-right:9px;
+    animation:livepulse 1.6s ease-in-out infinite;
+  }
+  @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .live-bar-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .live-bar-stage{font-size:14.5px;font-weight:600;color:#4A3508}
+  #view-booking[hidden]{display:none}
+
+  /* Hero — full-bleed repair film under a warm dark scrim */
+  .hero{position:relative;background:var(--ink-deep);overflow:hidden}
+  .hero-media-bg{position:absolute;inset:0;z-index:0}
+  .hero-media-bg img,.hero-media-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-media-bg video{opacity:0;transition:opacity .8s var(--ease)}
+  .hero-media-bg video.ready{opacity:1}
+  .hero-media-bg img,.hero-media-bg video{animation:hero-settle 1.6s var(--ease) both}
+  @keyframes hero-settle{from{transform:scale(1.05)}to{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .hero-media-bg video{display:none}
+  }
+  .hero-scrim{
+    position:absolute;inset:0;z-index:1;
+    background:linear-gradient(97deg,rgba(26,20,12,.90) 0%,rgba(26,20,12,.78) 46%,rgba(26,20,12,.42) 78%,rgba(26,20,12,.30) 100%),
+               linear-gradient(to top,rgba(26,20,12,.55),rgba(26,20,12,0) 42%);
+  }
+  .hero-inner{position:relative;z-index:2;padding:126px 0 116px;max-width:780px}
+  .hero .label{color:var(--amber)}
+  .hero h1{color:#FBF7EA}
+  .hero .lede{color:#EDE5CF;font-size:18.5px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .hero-call{margin-top:22px;color:#EDE5CF;font-size:16px}
+  .hero-call a{color:#FBF7EA;font-weight:700}
+  .hero-inner > *{animation:rise .85s var(--ease) both}
+  .hero-inner > *:nth-child(2){animation-delay:.08s}
+  .hero-inner > *:nth-child(3){animation-delay:.16s}
+  .hero-inner > *:nth-child(4){animation-delay:.24s}
+  .hero-inner > *:nth-child(5){animation-delay:.32s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  /* Credentials strip — grounded facts only */
+  .trust{border-bottom:1px solid var(--line);background:var(--paper-2)}
+  .trust-in{display:flex;flex-wrap:wrap;gap:10px 34px;padding-top:17px;padding-bottom:17px}
+  .trust-in span{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--ink-2)}
+  .trust-in span::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--amber);flex:0 0 7px}
+
+  /* Scroll reveal — quiet, once */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+
+  /* Estimator — a paper estimate sheet */
+  .sheet{
+    background:var(--sheet);border:1px solid var(--line);border-radius:10px;
+    padding:36px 38px;margin-top:44px;max-width:900px;position:relative;z-index:1;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .sheet-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-bottom:2px solid var(--ink);padding-bottom:14px;
+  }
+  .sheet-head .sh-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:19px;letter-spacing:.02em}
+  .sheet-head .sh-sub{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .est-label{display:block;font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);margin-top:28px}
+  .seg-wrap{position:relative;margin-top:14px}
+  .seg{
+    display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;
+    padding:2px 2px 10px;scrollbar-width:thin;background:transparent;
+    -webkit-overflow-scrolling:touch;cursor:grab;
+  }
+  .seg:active{cursor:grabbing}
+  /* While the row is auto-drifting, snap is suspended: with proximity
+     snap on, Chromium snaps every small programmatic drift step back to
+     the current snap point and the row never actually moves. Snap comes
+     back the moment the visitor interacts (the .drifting class is
+     removed in haltDrift). */
+  .seg.drifting{scroll-snap-type:none}
+  .seg .tile{
+    flex:0 0 168px;scroll-snap-align:start;background:var(--sheet);
+    border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;
+    padding:0;cursor:pointer;font-weight:700;font-size:15.5px;color:var(--ink);
+    min-height:50px;display:flex;flex-direction:column;
+    transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),transform .16s var(--ease-out);
+  }
+  .seg .tile:hover{background:var(--paper-2)}
+  .seg .tile:active{transform:scale(.98)}
+  .seg .tile[aria-checked="true"]{background:var(--amber);color:#171310;border-color:var(--amber-deep)}
+  .seg .tile .tile-photo{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--ink-deep)}
+  .seg .tile .tile-photo img{width:100%;height:100%;object-fit:cover}
+  .seg .tile .tile-name{display:block;text-align:center;padding:10px 8px}
+  .seg-hint{font-size:13.5px;color:var(--ink-3);margin-top:2px}
+  .est-note-text{
+    width:100%;box-sizing:border-box;background:var(--field);border:1px solid var(--line-strong);
+    border-radius:8px;padding:11px 13px;min-height:84px;resize:vertical;color:var(--ink);margin-top:14px;
+  }
+  .est-note-text:focus{border-color:var(--amber-deep);outline:none;box-shadow:0 0 0 3px var(--amber-tint)}
+  .est-services{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .est-svc{
+    display:flex;align-items:center;gap:12px;padding:13px 4px;cursor:pointer;min-height:50px;
+    border-bottom:1px dashed var(--line-strong);font-size:16.5px;color:var(--ink);
+    transition:background-color .15s var(--ease);
+  }
+  .est-svc input{width:20px;height:20px;accent-color:var(--amber-deep);flex:0 0 20px;cursor:pointer}
+  .est-svc:hover{background:rgba(241,235,218,.03)}
+  .est-svc .price{margin-left:auto;color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .est-summary{margin-top:26px;border-top:2px solid var(--ink);padding-top:16px}
+  .est-summary .es-title{font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2)}
+  .est-line{
+    display:flex;justify-content:space-between;gap:16px;padding:8px 4px;
+    border-bottom:1px dashed var(--line);font-size:16px;
+  }
+  .est-line .p{font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+  .est-line.none{color:var(--ink-3);border-bottom:none}
+  .est-bar{
+    margin-top:16px;background:var(--amber);border-radius:8px;
+    padding:18px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  }
+  .est-bar .lab{font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#5C430D}
+  .est-bar .total{font-weight:800;font-size:38px;color:#171310;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}
+  .est-bar .total.tick{animation:tick .28s var(--ease-out)}
+  @keyframes tick{0%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .est-note{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:44em}
+  .est-msg{color:var(--amber-ink);font-weight:600;margin-top:12px}
+  .est-msg[hidden]{display:none}
+  .est-actions{margin-top:22px}
+
+  /* Booking — a job card */
+  #book{scroll-margin-top:92px}
+  .book-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:52px;align-items:start;position:relative;z-index:1}
+  .book-side .visit-mini{
+    margin-top:30px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;
+    padding:22px 24px;max-width:30em;
+  }
+  .book-side .visit-mini h3{font-size:18px;margin-bottom:10px}
+  .book-side .visit-mini p{color:var(--ink-2);font-size:15.5px}
+  .book-side .visit-mini p + p{margin-top:8px}
+  .book-side .visit-mini a{color:var(--amber-ink);font-weight:600}
+  form.book{display:grid;gap:18px}
+  .form-card{
+    background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:34px;box-shadow:0 18px 44px rgba(0,0,0,.28);
+  }
+  .field{display:grid;gap:7px;min-width:0}
+  .field label,.field .f-label{font-weight:600;font-size:15.5px;color:var(--ink)}
+  .field .hint{font-weight:400;color:var(--ink-2);font-size:14px}
+  .field input,.field select,.field textarea{
+    background:var(--field);border:1px solid var(--line-strong);border-radius:8px;
+    padding:11px 13px;width:100%;box-sizing:border-box;min-height:48px;min-width:0;color:var(--ink);
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber-deep);outline:none;box-shadow:0 0 0 3px var(--amber-tint)}
+  /* Make / Model dropdowns — a clear small arrow on the right so it is
+     obvious the field opens a scrollable list to pick from */
+  #f-make,#f-model{
+    appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E9A13B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;background-size:14px 14px;
+  }
+  #f-model:disabled{opacity:.6;cursor:not-allowed}
+  .field textarea{min-height:88px;resize:vertical}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field-row.three{grid-template-columns:.8fr 1.1fr 1.1fr}
+  .form-note{font-size:14.5px;color:var(--ink-2)}
+  .form-error{background:var(--err-bg);color:var(--err);border-radius:8px;padding:12px 14px;font-weight:600}
+  .form-error[hidden]{display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  /* "Still needed" marks: when a booking submit is missing something,
+     the exact field or chip row is outlined in the error colour and
+     the page scrolls straight to it, so a missed tap is impossible
+     to overlook. The mark clears as soon as the field is fixed. */
+  .chips.missing{outline:2px solid var(--err);outline-offset:6px;border-radius:8px}
+  .field.invalid input,.field.invalid select{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
+  .chip{
+    border:1.5px solid var(--line-strong);background:var(--sheet);border-radius:8px;
+    padding:9px 15px;cursor:pointer;min-height:48px;color:var(--ink);font-weight:500;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .16s var(--ease-out);
+  }
+  .chip .dow{font-size:12.5px;letter-spacing:.03em;color:var(--ink-3)}
+  .chip .dnum{font-size:17px;font-weight:700;color:var(--ink)}
+  .chip.time{flex-direction:row;font-variant-numeric:tabular-nums;font-weight:600}
+  .chip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber-deep);color:#171310;font-weight:700}
+  .chip[aria-pressed="true"] .dow{color:#5C430D}
+  .chip[aria-pressed="true"] .dnum{color:#171310}
+  .chip:active{transform:scale(.97)}
+  /* Pick-up & drop toggle */
+  .toggle-row{
+    display:flex;align-items:center;gap:14px;justify-content:space-between;
+    border:1.5px solid var(--line-strong);border-radius:8px;padding:12px 14px;min-height:56px;cursor:pointer;background:var(--sheet);
+  }
+  .toggle-row .t-text{font-weight:600;font-size:15.5px;color:var(--ink)}
+  .toggle-row .t-text span{display:block;font-weight:400;color:var(--ink-2);font-size:14px}
+  .switch{position:relative;flex:0 0 52px;width:52px;height:30px}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .track{
+    position:absolute;inset:0;border-radius:999px;background:#4A4230;border:1px solid var(--line-strong);
+    transition:background-color .16s var(--ease);pointer-events:none;
+  }
+  .switch .track::after{
+    content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;
+    box-shadow:0 1px 4px rgba(29,26,22,.25);
+    transition:transform .16s var(--ease);
+  }
+  .switch input:checked + .track{background:var(--amber);border-color:var(--amber-deep)}
+  .switch input:checked + .track::after{transform:translateX(22px)}
+  .switch input:focus-visible + .track{outline:3px solid var(--focus);outline-offset:2px}
+
+  /* Confirmation */
+  .confirm[hidden]{display:none}
+  .confirm h3{font-size:23px;font-family:"Fraunces",Georgia,serif;font-weight:600}
+  .review-ask{
+    background:var(--amber-tint);border:1px solid var(--line-strong);border-radius:8px;
+    padding:16px 18px;margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;
+  }
+  .review-ask p{font-weight:600;color:var(--ink)}
+  .review-ask p span{display:block;font-weight:400;color:var(--ink-2);font-size:15px}
+
+
+  /* Job status — the customer's view of the same stages the owner
+     moves in the dashboard: a "Now" line, a plain-English description
+     of the current stage, and a six-step tracker. */
+  .tracker{list-style:none;margin:4px 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr)}
+  .tracker li{position:relative;text-align:center;padding:0 3px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .tracker li::before{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line-strong)}
+  .tracker li:first-child::before{display:none}
+  .tracker li.done::before,.tracker li.current::before{background:var(--amber-deep)}
+  .tracker .dot{
+    position:relative;z-index:1;width:26px;height:26px;flex:0 0 26px;border-radius:999px;
+    background:var(--field);border:2px solid var(--line-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tracker li.done .dot{background:var(--amber);border-color:var(--amber-deep)}
+  .tracker li.done .dot::after{
+    content:"";width:10px;height:6px;border-left:2.5px solid #171310;border-bottom:2.5px solid #171310;
+    transform:rotate(-45deg) translateY(-1px);
+  }
+  .tracker li.current .dot{border-color:var(--amber);background:var(--amber-tint)}
+  .tracker li.current .dot::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--amber)}
+  .tracker .t-lab{font-size:12.5px;line-height:1.3;color:var(--ink-3);font-weight:600}
+  .tracker li.done .t-lab{color:var(--ink-2)}
+  .tracker li.current .t-lab{color:var(--amber-ink);font-weight:700}
+
+  /* Track your car — phone-number lookup + result cards */
+  .track-lookup{margin-top:36px;max-width:680px;display:grid;gap:14px}
+  .track-lookup .btn{justify-self:start}
+  .track-results{display:grid;gap:16px;margin-top:24px;max-width:920px}
+  .track-results:empty{margin-top:0}
+  .job-card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+  .job-card h3{font-size:19px}
+  .job-card .meta{color:var(--ink-2);font-size:15.5px;margin-top:4px}
+  @media (max-width:640px){
+    .tracker{grid-template-columns:1fr;gap:12px}
+    .tracker li{flex-direction:row;text-align:left;align-items:center;gap:12px;padding:0}
+    .tracker li::before{left:12px;top:-13px;width:2px;height:13px}
+    .tracker .t-lab{font-size:14.5px}
+    .job-card{padding:22px 20px}
+    .track-lookup .btn{justify-self:stretch}
+  }
+
+  /* Services — numbered ledger rows on the ink band */
+  .ledger{margin-top:48px;border-bottom:1px solid var(--line-ink)}
+  .ledger .svc-row.rv:nth-child(2){transition-delay:.05s}
+  .ledger .svc-row.rv:nth-child(3){transition-delay:.1s}
+  .ledger .svc-row.rv:nth-child(4){transition-delay:.15s}
+  .ledger .svc-row.rv:nth-child(5){transition-delay:.2s}
+  .ledger .svc-row.rv:nth-child(6){transition-delay:.25s}
+  .svc-row{
+    display:grid;grid-template-columns:56px 300px 1fr auto;gap:28px;align-items:center;
+    padding:24px 10px;border-top:1px solid var(--line-ink);
+    transition:background-color .2s var(--ease);
+  }
+  .svc-row:hover{background:rgba(250,247,240,.04)}
+  .svc-num{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:22px;color:var(--amber)}
+  .svc-photo{border-radius:6px;overflow:hidden;aspect-ratio:16/10;background:#2A251D}
+  .svc-photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+  .svc-row:hover .svc-photo img{transform:scale(1.02)}
+  .svc-row h3{font-size:23px;color:#FBF7EA;font-family:"Fraunces",Georgia,serif;font-weight:600}
+  .svc-row p{color:var(--on-ink-2);font-size:15.5px;margin-top:5px;max-width:34em}
+  .svc-row .req-link{
+    background:none;border:none;padding:10px 2px;min-height:44px;cursor:pointer;
+    color:var(--amber);font-weight:700;font-size:15.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    text-decoration:none;background-image:linear-gradient(currentColor,currentColor);
+    background-size:0% 1.5px;background-repeat:no-repeat;background-position:0 100%;
+    transition:background-size .25s var(--ease);
+  }
+  .svc-row .req-link:hover,.svc-row .req-link:focus-visible{background-size:100% 1.5px}
+
+
+
+  /* About */
+  .about-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+  .about-photo{border-radius:8px;overflow:hidden}
+  .about-photo img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3.1;transition:transform .6s var(--ease)}
+  .about-photo:hover img{transform:scale(1.02)}
+
+
+  /* Footer — ink */
+  footer.site{background:var(--ink-deep);color:var(--on-ink-2)}
+  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding:60px 0 42px}
+  .footer-grid h4{font-size:14px;font-weight:700;color:#FBF7EA;margin:0 0 14px;text-transform:uppercase;letter-spacing:.1em}
+  .footer-grid p,.footer-grid li{font-size:15.5px;line-height:1.6}
+  .footer-grid p + p{margin-top:10px}
+  .footer-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .footer-grid a{color:var(--on-ink-2)}
+  .footer-grid a:hover{color:#FBF7EA}
+  .f-brand-name{
+    font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:25px;color:#FBF7EA;
+    line-height:1.15;text-transform:uppercase;letter-spacing:.015em;
+  }
+  .footer-bar{
+    border-top:1px solid var(--line-ink);padding:20px 0 26px;display:flex;gap:10px 24px;flex-wrap:wrap;
+    align-items:center;justify-content:space-between;font-size:13.5px;
+  }
+  .footer-bar .fb-notes{display:grid;gap:4px}
+  .owner-link{
+    background:none;border:none;color:#FBF7EA;font-weight:700;cursor:pointer;
+    padding:10px 4px;text-decoration:underline;text-underline-offset:3px;font-size:14.5px;min-height:44px;
+  }
+  .owner-link:hover{color:var(--amber)}
+
+  /* Modal */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(20,17,13,.68);z-index:60;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-backdrop[hidden]{display:none}
+  .modal{
+    background:var(--sheet);border-radius:10px;padding:30px;width:100%;max-width:400px;
+  }
+  .modal h3{font-size:22px;font-family:"Fraunces",Georgia,serif;font-weight:600}
+  .modal p{color:var(--ink-2);margin-top:8px;font-size:15.5px}
+  .modal form{display:grid;gap:16px;margin-top:20px}
+  .modal .m-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* Dashboard — its own separate full screen, not part of the page.
+     Signing in swaps the whole view to this screen; the website is
+     hidden underneath (page scroll locked) until Back is pressed. */
+  #dashboard{
+    position:fixed;inset:0;z-index:80;overflow-y:auto;
+    background:var(--paper);padding:40px 0 88px;
+  }
+  #dashboard[hidden]{display:none}
+  .dash-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+  .dash-head h2{font-size:36px}
+  .dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+  .stat{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px 24px}
+  .stat .s-num{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink)}
+  .stat .s-lab{color:var(--ink-2);font-size:14.5px;margin-top:2px}
+  .dash-table{margin-top:24px;display:grid;gap:16px}
+  .dash-req{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:22px 24px}
+  .dash-req h3{font-size:18px}
+  .dash-req .meta{color:var(--ink-2);font-size:15.5px;margin-top:4px}
+  .dash-req .note{margin-top:8px;font-size:15.5px}
+  .req-top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+  .status{font-size:13.5px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap;background:#2E2A1E;color:var(--ink-2)}
+  .status.working{background:#F7E3BC;color:#7A5210}
+  .status.completed{background:var(--ok-bg);color:var(--ok)}
+  .dash-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .dash-controls select{background:var(--field);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;min-height:44px;color:var(--ink)}
+  .empty{
+    background:var(--sheet);border:1.5px dashed var(--line-strong);border-radius:8px;
+    padding:24px;color:var(--ink-2);margin-top:40px;max-width:840px;position:relative;z-index:1;
+  }
+  .empty[hidden]{display:none}
+  .dash-box{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:26px 28px;margin-top:28px}
+  .dash-box-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .dash-box-head h3{font-size:21px;font-family:"Fraunces",Georgia,serif;font-weight:600}
+  .dash-count{font-size:14px;font-weight:800;background:var(--amber);color:#171310;border-radius:999px;padding:3px 12px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .dash-box-sub{color:var(--ink-2);font-size:15px;margin-top:8px;max-width:48em}
+  /* Jobs date picker — small and neat: one single line with just
+     Month, Day and Year selects. It sits at the top of the Jobs box
+     and chooses which day's jobs the list below shows. */
+  /* The Jobs head row: heading, the one-line picker beside it, and
+     the count badge pushed to the far end — all on one row (it may
+     wrap as a whole on very narrow screens, but the picker itself
+     always stays on a single line). */
+  .dash-box-head.jobs-head{justify-content:flex-start;flex-wrap:wrap}
+  .dash-box-head.jobs-head .dash-count{margin-left:auto}
+  .dash-date-picker{display:flex;gap:6px;flex-wrap:nowrap;flex:0 1 auto;min-width:0}
+  .dash-date-picker select{
+    background:var(--field);border:1px solid var(--line-strong);border-radius:8px;
+    padding:6px 8px;min-height:40px;min-width:0;color:var(--ink);
+    font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;
+  }
+  .dash-date-picker select:focus{border-color:var(--amber-deep);outline:none;box-shadow:0 0 0 3px var(--amber-tint)}
+  .dash-date-picker #dash-date-month{flex:1.5 1 auto}
+  .dash-date-picker #dash-date-day{flex:.7 1 auto}
+  .dash-date-picker #dash-date-year{flex:1 1 auto}
+  .dash-day-label{margin-top:14px;font-size:16.5px;color:var(--ink)}
+  .dash-day-label strong{font-weight:800}
+  .dash-day-label .ddl-count{color:var(--ink-2);font-size:15px}
+  .dash-msg{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+  .dash-msg h3{font-size:18px}
+  .dash-msg .meta{color:var(--ink-2);font-size:15px;margin-top:4px}
+  .dash-msg .note{margin-top:8px;font-size:16px}
+  .reply-log{margin-top:12px;border-top:1px dashed var(--line-strong);padding-top:10px;display:grid;gap:8px}
+  .reply-log p{font-size:15px}
+  .reply-log .r-lab{font-weight:700;color:var(--amber-ink);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+  .reply-form{display:grid;gap:10px;margin-top:14px}
+  .reply-form label{font-weight:600;font-size:15px}
+  .reply-form textarea{background:var(--field);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;min-height:64px;resize:vertical;color:var(--ink);width:100%;box-sizing:border-box}
+  .reply-form textarea:focus{border-color:var(--amber-deep);outline:none;box-shadow:0 0 0 3px var(--amber-tint)}
+  .reply-form .btn{justify-self:start}
+  .code-panel{margin-top:32px}
+  .code-panel form{display:grid;gap:16px;max-width:440px;margin-top:16px}
+  .msg{border-radius:8px;padding:12px 14px;font-weight:600}
+  .msg.ok{background:var(--ok-bg);color:var(--ok)}
+  .msg.err{background:var(--err-bg);color:var(--err)}
+  .msg[hidden]{display:none}
+
+  /* Message the shop — everything lives in the side pop-up panel */
+  .assistant-id{display:flex;align-items:center;gap:10px}
+  .assistant-avatar{
+    width:30px;height:30px;flex:0 0 30px;border-radius:999px;background:var(--amber);color:#171310;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .assistant-avatar svg{width:15px;height:15px}
+  .assistant-name{color:var(--amber);font-weight:700;font-size:12.5px;margin-top:1px}
+  .assistant-role{color:var(--on-ink-2);font-weight:400}
+
+  .chat-thread{
+    display:flex;flex-direction:column;gap:6px;max-height:104px;overflow-y:auto;
+    padding:2px 2px 4px;scrollbar-width:thin;margin-top:0;
+  }
+  .bubble{
+    max-width:92%;padding:7px 10px;border-radius:12px;font-size:13.5px;line-height:1.4;
+  }
+  .bubble.bot{background:#282219;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px;align-self:flex-start}
+  .bubble.user{background:var(--amber);color:#171310;border-bottom-right-radius:4px;align-self:flex-end;font-weight:500}
+  .bubble .b-name{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber-ink);margin-bottom:3px}
+  .bubble a{color:var(--amber-ink);font-weight:700}
+  .bubble.user a{color:#171310}
+  form.msg-form{display:grid;gap:8px;margin-top:10px}
+  .msg-sent{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:12px 14px;font-weight:600}
+  .msg-sent[hidden]{display:none}
+
+  /* Side pop-up panel — opened in place by the floating chat button */
+  .chat-panel{
+    position:fixed;right:16px;bottom:86px;z-index:56;
+    width:min(320px,calc(100vw - 28px));
+    max-height:min(500px,calc(100dvh - 108px));
+    display:flex;flex-direction:column;
+    background:var(--sheet);border:1px solid var(--line-strong);border-radius:12px;
+    box-shadow:0 18px 44px rgba(0,0,0,.55);overflow:hidden;
+    animation:panel-in .25s var(--ease);
+  }
+  .chat-panel[hidden]{display:none}
+  @keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .chat-panel-head{
+    background:var(--ink-deep);color:var(--on-ink);padding:9px 12px;flex:0 0 auto;
+    display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);
+  }
+  .chat-panel-head .assistant-id{flex:1 1 auto;min-width:0}
+  .chat-panel-head h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:15px;color:#FBF7EA;line-height:1.15}
+  .chat-close{
+    flex:0 0 34px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line-ink);
+    background:transparent;color:#FBF7EA;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background-color .16s var(--ease);
+  }
+  .chat-close:hover{background:rgba(250,247,240,.12)}
+  .chat-close svg{width:16px;height:16px}
+  .chat-panel-body{overflow-y:auto;padding:10px 12px 12px;scrollbar-width:thin}
+  .chat-panel-body .a-note{color:var(--ink-2);font-size:14px;line-height:1.45}
+  .chat-panel .field{gap:4px}
+  .chat-panel .field label{font-size:12.5px}
+  .chat-panel .field .hint{display:none}
+  .chat-panel .field input,.chat-panel .field textarea{min-height:38px;padding:7px 9px;font-size:14px}
+  .chat-panel .field textarea{min-height:50px}
+  .chat-panel form.msg-form .btn{min-height:42px;font-size:15px}
+  .chat-panel .form-note{font-size:11.5px;line-height:1.35}
+  .chat-panel .field-row{grid-template-columns:1fr 1fr;gap:10px}
+
+  /* Floating chat button — opens the pop-up panel */
+  .chat-fab{
+    position:fixed;right:16px;bottom:16px;z-index:55;width:52px;height:52px;border-radius:999px;
+    background:var(--amber);border:none;color:#171310;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);
+    transition:background-color .16s var(--ease);
+  }
+  .chat-fab svg{width:23px;height:23px}
+  .chat-fab:hover{background:var(--amber-deep)}
+
+  @media (max-width:1020px){
+    .book-grid{grid-template-columns:1fr 1fr;gap:36px}
+    .svc-row{grid-template-columns:48px 220px 1fr auto;gap:22px}
+  }
+  @media (max-width:900px){
+    .book-grid{grid-template-columns:1fr}
+    .about-grid{grid-template-columns:1fr;gap:36px}
+    .dash-stats{grid-template-columns:1fr 1fr}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+    .section{padding:72px 0}
+    .hero-inner{padding:88px 0 80px}
+    .svc-row{grid-template-columns:44px 200px 1fr;grid-template-rows:auto auto}
+    .svc-row .req-link{grid-column:3}
+  }
+  @media (max-width:640px){
+    .chat-panel{right:12px;bottom:80px;width:min(300px,calc(100vw - 24px));max-height:min(430px,calc(100dvh - 96px))}
+    .topbar{display:none}
+    .wrap{padding:0 18px}
+    section[id]{scroll-margin-top:126px}
+    #book{scroll-margin-top:126px}
+    .est-services{grid-template-columns:1fr}
+    .sheet{padding:24px 20px}
+    .est-bar .total{font-size:32px}
+    .form-card{padding:24px 20px}
+    #day-chips .chip{flex:1 1 0;padding-left:4px;padding-right:4px}
+    #time-chips .chip{flex:1 1 26%}
+    .dash-controls select{width:100%}
+    .review-ask .btn{flex:1 1 100%}
+    .svc-row{grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;padding:20px 4px;gap:8px 16px}
+    .svc-photo{grid-column:2;aspect-ratio:16/9}
+    .svc-row .svc-text{grid-column:2}
+    .svc-row .req-link{grid-column:2}
+  }
+  @media (max-width:560px){
+    .field-row{grid-template-columns:1fr}
+    .field-row.three{grid-template-columns:.8fr 1.1fr 1.1fr;gap:10px}
+    .footer-grid{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}
+  }
+
+  /* Mobile header: brand + Book service on one slim bar, nav on one line */
+  @media (max-width:760px){
+    .header-in{gap:6px 10px;padding-top:10px;padding-bottom:8px}
+    .brand{gap:9px;flex:1 1 auto;min-width:0;min-height:40px}
+    .brand-mark{width:36px;height:36px;flex:0 0 36px}
+    .brand-mark svg{width:19px;height:19px}
+    .brand-name{font-size:13px}
+    .brand-sub{display:none}
+    nav.main a.btn{display:none}
+    a.btn.header-call{
+      display:inline-flex;min-height:40px;padding:0 11px;font-size:13.5px;flex:0 0 auto;
+      background:var(--amber);border-color:var(--amber);color:#171310;border-radius:8px;
+    }
+    a.btn.header-call:hover{background:var(--amber-deep);border-color:var(--amber-deep)}
+    nav.main{
+      order:3;flex:1 1 100%;width:100%;margin-left:0;flex-wrap:wrap;
+      justify-content:space-between;gap:2px 6px;padding-top:2px;
+    }
+    nav.main a{white-space:nowrap;font-size:13px;padding:4px 6px;min-height:32px;flex:0 1 auto}
+  }
+
+  /* Narrow screens — two deliberate layouts that replace cramped ones:
+     (1) the booking Year/Make/Model row: Year + Make share a line and
+     Model gets a full line of its own, so no select text is ever cut
+     off mid-word; (2) the dashboard Jobs head: heading on its own
+     line, then the one-line Month/Day/Year picker with the count
+     badge at its end — a designed stack, not a dropped picker. */
+  @media (max-width:640px){
+    .field-row.three{grid-template-columns:1fr 1fr;gap:12px}
+    .field-row.three .field:last-child{grid-column:1 / -1}
+  }
+  @media (max-width:700px){
+    .dash-box{padding:22px 20px}
+    .dash-box-head.jobs-head{
+      display:grid;grid-template-columns:1fr auto;align-items:center;
+      grid-template-areas:"title title" "picker count";row-gap:12px;column-gap:12px;
+    }
+    .dash-box-head.jobs-head h3{grid-area:title;font-size:19.5px}
+    .dash-box-head.jobs-head .dash-date-picker{grid-area:picker}
+    .dash-box-head.jobs-head .dash-count{grid-area:count;margin-left:0}
+  }
